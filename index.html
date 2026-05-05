@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Building Forward</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Karla:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-deep:    #0C1A09;
+            --dark-mid:     #132210;
+            --dark-soft:    #1A2E15;
+            --green-forest: #2E4A28;
+            --green-sage:   #3D5C35;
+            --green-light:  #5C8A50;
+            --green-pale:   #8AB87A;
+            --green-mist:   #C8DEC0;
+            --sand:         #C9BA9B;
+            --muted:        #6A8062;
+            --font-d: 'Cormorant Garamond', Georgia, serif;
+            --font-b: 'Karla', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-snap-type: y mandatory; overflow-y: scroll; height: 100%; -webkit-overflow-scrolling: touch; }
+        body { height: 100%; font-family: var(--font-b); }
+        .nav-dots { position: fixed; right: 1.4rem; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 0.75rem; }
+        .nav-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(138,184,122,0.2); cursor: pointer; transition: all 0.4s ease; position: relative; }
+        .nav-dot::after { content: attr(data-label); position: absolute; right: 1.4rem; top: 50%; transform: translateY(-50%); font-family: var(--font-b); font-size: 0.58rem; font-weight: 400; letter-spacing: 0.15em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity 0.3s ease; color: var(--green-pale); }
+        .nav-dot:hover::after, .nav-dot.active::after { opacity: 1; }
+        .nav-dot.active { background: var(--green-pale); transform: scale(1.7); }
+        .nav-dot:hover { background: var(--green-pale); }
+        @media (max-width: 480px) { .nav-dots { display: none; } }
+        section { scroll-snap-align: start; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: flex-start; position: relative; overflow: hidden; padding: clamp(3rem, 8vw, 5rem) clamp(2rem, 6vw, 5rem) clamp(4rem, 8vw, 5rem) clamp(2rem, 8vw, 8rem); }
+        section.dark  { background: var(--dark-deep);    color: var(--green-mist); }
+        section.mid   { background: var(--dark-mid);     color: var(--green-mist); }
+        section.soft  { background: var(--dark-soft);    color: var(--green-mist); }
+        section.green { background: var(--green-forest); color: var(--green-mist); }
+        section.sage  { background: var(--green-sage);   color: var(--green-mist); }
+        .content { max-width: 820px; width: 100%; opacity: 0; transform: translateY(24px); transition: opacity 0.9s ease, transform 0.9s ease; padding-right: 1rem; }
+        .content.visible { opacity: 1; transform: translateY(0); }
+        .label { display: block; font-family: var(--font-b); font-size: clamp(0.8rem, 2.5vw, 0.8rem); font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--green-pale); opacity: 0.8; margin-bottom: clamp(1.2rem, 4vw, 2.2rem); }
+        h1 { font-family: var(--font-d); font-weight: 300; line-height: 1.08; letter-spacing: -0.01em; color: var(--green-mist); font-size: clamp(2.4rem, 8.5vw, 6rem); margin-bottom: clamp(1.5rem, 5vw, 2.5rem); }
+        h2 { font-family: var(--font-d); font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; color: var(--green-mist); font-size: clamp(2.2rem, 8vw, 5rem); margin-bottom: clamp(1.2rem, 4vw, 2rem); }
+        em { font-style: italic; color: var(--green-pale); }
+        p { font-family: var(--font-b); font-weight: 300; line-height: 1.75; color: var(--sand); max-width: 600px; font-size: clamp(1.25rem, 4vw, 1.4rem); }
+        p + p { margin-top: clamp(1rem, 3vw, 1.4rem); }
+        .risks { display: flex; flex-direction: column; gap: clamp(1rem, 3vw, 1.4rem); margin-top: clamp(1rem, 3vw, 1.5rem); max-width: 640px; }
+        .risk-line { font-family: var(--font-d); font-size: clamp(2rem, 5.5vw, 3.2rem); font-weight: 300; font-style: italic; color: var(--sand); line-height: 1.2; padding-left: 1.2rem; border-left: 1px solid rgba(138,184,122,0.25); }
+        .risks-footer { font-family: var(--font-b); font-size: clamp(0.9rem, 2.5vw, 1rem); font-weight: 300; color: var(--green-pale); letter-spacing: 0.05em; margin-top: clamp(1.5rem, 4vw, 2.2rem); opacity: 0.7; font-style: italic; max-width: 540px; }
+        .questions { display: flex; flex-direction: column; gap: clamp(1.5rem, 4vw, 2.2rem); margin-top: clamp(1rem, 3vw, 1.5rem); max-width: 640px; }
+        .question { display: flex; gap: 1.2rem; align-items: flex-start; }
+        .q-num { font-family: var(--font-d); font-size: clamp(1.8rem, 5vw, 2.5rem); font-weight: 300; color: var(--green-pale); opacity: 0.5; line-height: 1; flex-shrink: 0; padding-top: 0.1rem; }
+        .q-text { font-family: var(--font-d); font-size: clamp(1.2rem, 3.5vw, 1.7rem); font-weight: 300; font-style: italic; color: var(--green-mist); line-height: 1.4; }
+        .questions-footer { font-family: var(--font-b); font-size: clamp(0.9rem, 2.5vw, 1rem); font-weight: 400; color: var(--green-pale); letter-spacing: 0.05em; margin-top: clamp(1.5rem, 4vw, 2.2rem); opacity: 0.75; }
+        .divider { width: 36px; height: 1px; margin: clamp(1.2rem, 4vw, 2rem) 0; background: var(--green-light); opacity: 0.6; }
+        .big-statement { font-family: var(--font-d); font-weight: 400; line-height: 1.1; color: var(--green-pale); letter-spacing: -0.01em; font-size: clamp(2.2rem, 8vw, 5rem); }
+        .hashtag { font-family: var(--font-d); color: var(--green-pale); font-style: italic; font-weight: 300; letter-spacing: 0.02em; font-size: clamp(1.6rem, 5vw, 2.6rem); margin-top: clamp(1.5rem, 5vw, 2.5rem); }
+        .byline { font-family: var(--font-b); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); font-weight: 400; font-size: clamp(0.75rem, 2vw, 0.8rem); }
+        .scroll-hint { position: absolute; bottom: clamp(1.5rem, 4vw, 2.5rem); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; font-family: var(--font-b); animation: breathe 3.5s ease-in-out infinite; }
+        @keyframes breathe { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
+        .scroll-line { width: 1px; height: 36px; background: linear-gradient(to bottom, transparent, var(--muted)); }
+        .counter { position: absolute; bottom: clamp(1.5rem, 4vw, 2.5rem); left: clamp(2rem, 8vw, 8rem); font-family: var(--font-d); font-size: 0.75rem; font-style: italic; letter-spacing: 0.1em; opacity: 0.22; color: var(--green-pale); }
+        .sig { position: absolute; bottom: clamp(1.2rem, 3vw, 1.8rem); right: clamp(1.5rem, 4vw, 2.5rem); font-family: var(--font-b); font-size: 0.42rem; font-weight: 300; letter-spacing: 0.08em; color: var(--green-pale); opacity: 0.12; user-select: all; pointer-events: none; white-space: nowrap; overflow: hidden; max-width: 40vw; }
+        .watermark { position: absolute; font-family: var(--font-d); font-size: clamp(8rem, 28vw, 26rem); font-weight: 600; line-height: 1; user-select: none; pointer-events: none; letter-spacing: -0.06em; color: rgba(138,184,122,0.05); }
+    </style>
+</head>
+<body>
+<nav class="nav-dots">
+    <div class="nav-dot active" data-index="0"  data-label="Opening"></div>
+    <div class="nav-dot"        data-index="1"  data-label="The Pattern"></div>
+    <div class="nav-dot"        data-index="2"  data-label="The Proof"></div>
+    <div class="nav-dot"        data-index="3"  data-label="The Cost"></div>
+    <div class="nav-dot"        data-index="4"  data-label="Monuments"></div>
+    <div class="nav-dot"        data-index="5"  data-label="The Risks"></div>
+    <div class="nav-dot"        data-index="6"  data-label="Gardens"></div>
+    <div class="nav-dot"        data-index="7"  data-label="Three Questions"></div>
+    <div class="nav-dot"        data-index="8"  data-label="The Jungle"></div>
+    <div class="nav-dot"        data-index="9"  data-label="The Gardener"></div>
+    <div class="nav-dot"        data-index="10" data-label="Forward"></div>
+</nav>
+<section class="dark">
+    <div class="content">
+        <span class="label">Building Forward</span>
+        <h1>We just gave everyone the tools to build monuments faster.<br><em>Nobody stopped to ask if we still need them.</em></h1>
+        <span class="byline">A framework for AI-native thinking</span>
+    </div>
+    <div class="scroll-hint"><span>scroll</span><div class="scroll-line"></div></div>
+    <span class="watermark" style="right:-6vw;bottom:-2rem;">01</span>
+    <span class="counter">01 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="sage">
+    <div class="content">
+        <span class="label">The Pattern</span>
+        <h2>Faster.<br>Not Smarter.</h2>
+        <div class="divider"></div>
+        <p>Teams everywhere are using AI to build faster versions of the same old architectures. Same risks. Same complexity. Same maintenance burden — just generated quicker.</p>
+        <p>The complexity didn't disappear. It was automated. And that changes everything about what comes next.</p>
+    </div>
+    <span class="watermark" style="right:-6vw;top:-2rem;">02</span>
+    <span class="counter">02 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="mid">
+    <div class="content">
+        <span class="label">From the Field</span>
+        <h2>Andrej Karpathy<br>built MenuGen.</h2>
+        <div class="divider"></div>
+        <p>One of the most credible voices in AI vibe-coded a web app and hit exactly this wall. The local demo was exhilarating. The deployed app — his words — was a painful slog.</p>
+        <p>Most of his time wasn't writing code. It was wrestling with legacy services and infrastructure the AI couldn't even touch. The old stack wasn't built for AI. That's not a tooling problem. It's architectural.</p>
+    </div>
+    <span class="watermark" style="left:-6vw;bottom:-2rem;">03</span>
+    <span class="counter">03 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="sage">
+    <div class="content">
+        <span class="label">The Hidden Cost</span>
+        <h2>AI amplifies everything —<br><em>including your problems.</em></h2>
+        <div class="divider"></div>
+        <p>Connect AI to solid foundations and it accelerates value. Connect it to legacy documents, old schemas, inherited architecture — and you've built a faster way to inherit the original problem at scale.</p>
+        <p>Speed creates false confidence. The solution works — until it doesn't. And when it doesn't, nobody fully owns it. Because nobody fully built it.</p>
+    </div>
+    <span class="watermark" style="right:-6vw;top:-2rem;">04</span>
+    <span class="counter">04 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="dark">
+    <div class="content">
+        <span class="label">The Monument</span>
+        <h2>Impressive.<br>Fixed.<br><em>Decaying.</em></h2>
+        <div class="divider"></div>
+        <p>A monument is built once. It serves one purpose, one era, one vision. The moment you stop maintaining it, it starts to crumble. It was never designed to adapt — only to endure.</p>
+        <p>Most teams are building monuments. AI just made building them faster.</p>
+    </div>
+    <span class="watermark" style="left:-6vw;bottom:-2rem;">05</span>
+    <span class="counter">05 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="soft">
+    <div class="content">
+        <span class="label">The Risks of Standing Still</span>
+        <h2>Already happening.<br><em>Everywhere.</em></h2>
+        <div class="risks">
+            <div class="risk-line">Speed masks debt.</div>
+            <div class="risk-line">Ownership evaporates.</div>
+            <div class="risk-line">Bad inputs scale.</div>
+            <div class="risk-line">Patterns repeat.</div>
+            <div class="risk-line">Gardens become jungles.</div>
+        </div>
+        <p class="risks-footer">Every one of these is a choice — not an inevitability.</p>
+    </div>
+    <span class="watermark" style="right:-6vw;top:-2rem;">06</span>
+    <span class="counter">06 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="green">
+    <div class="content">
+        <span class="label">The Garden</span>
+        <p class="big-statement">Stop building monuments.<br>Start growing gardens.</p>
+        <div class="divider"></div>
+        <p>A garden starts as a seed. It grows. It adapts. It self-repairs. You don't construct a garden — you cultivate it. Small, well-tended and alive beats large, impressive and frozen.</p>
+        <p>A garden scales naturally. You don't redesign it to add a new plant. You just plant it.</p>
+    </div>
+    <span class="watermark" style="left:-6vw;bottom:-2rem;">07</span>
+    <span class="counter">07 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="mid">
+    <div class="content">
+        <span class="label">Before You Build Anything</span>
+        <h2>Ask three questions.</h2>
+        <div class="questions">
+            <div class="question">
+                <span class="q-num">01</span>
+                <span class="q-text">Are we solving a new problem — or just solving an old one faster?</span>
+            </div>
+            <div class="question">
+                <span class="q-num">02</span>
+                <span class="q-text">If we started from zero today with no legacy, no inherited code, no existing architecture — what would we actually build?</span>
+            </div>
+            <div class="question">
+                <span class="q-num">03</span>
+                <span class="q-text">When this breaks in six months, who owns it — and do they understand it well enough to fix it?</span>
+            </div>
+        </div>
+        <p class="questions-footer">If a team can't answer all three honestly — they're building a monument.</p>
+    </div>
+    <span class="watermark" style="right:-6vw;top:-2rem;">08</span>
+    <span class="counter">08 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="dark">
+    <div class="content">
+        <span class="label">The Warning</span>
+        <h2>Without a gardener,<br><em>every garden becomes a jungle.</em></h2>
+        <div class="divider"></div>
+        <p>AI democratisation without guidance doesn't create freedom — it creates a new kind of technical debt harder to see and harder to fix than anything legacy architecture ever produced.</p>
+        <p>If everyone builds without direction, you don't get gardens. You get disconnected, unowned, unmaintainable growth. A jungle has no shape. No purpose. It just spreads.</p>
+    </div>
+    <span class="watermark" style="left:-6vw;bottom:-2rem;">09</span>
+    <span class="counter">09 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="sage">
+    <div class="content">
+        <span class="label">The Gardener</span>
+        <h2>Central knowledge.<br><em>Strategic moats.</em></h2>
+        <div class="divider"></div>
+        <p>Every thriving garden has a gardener — a central point of knowledge that defines what gets planted and where, identifies the strategic boundaries that protect what matters, and gives people the right tools to build gardens, not monuments.</p>
+        <p>The goal isn't to control growth. It's to create the conditions for it.</p>
+    </div>
+    <span class="watermark" style="right:-6vw;top:-2rem;">10</span>
+    <span class="counter">10 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<section class="mid">
+    <div class="content">
+        <span class="label">Where We Go Next</span>
+        <h2>Building Forward.</h2>
+        <div class="divider"></div>
+        <p>The shift has already begun. The question isn't whether AI will change how we build — it's whether we'll be intentional about what we build next.</p>
+        <p>The teams that ask that question now won't be building monuments five years from today. They'll be tending gardens that have already grown further than any monument ever could.</p>
+        <div class="hashtag">#BuildingForward</div>
+    </div>
+    <span class="watermark" style="left:-6vw;bottom:-2rem;">11</span>
+    <span class="counter">11 / 11</span>
+    <span class="sig">d743bb9c5abc8ff2ee1806bb60ea546d46d1a5377b38013b314355f8d2036cfa</span>
+</section>
+<script>
+    const sections = document.querySelectorAll('section');
+    const dots     = document.querySelectorAll('.nav-dot');
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            e.target.querySelector('.content')?.classList.add('visible');
+            const i = [...sections].indexOf(e.target);
+            dots.forEach(d => d.classList.remove('active'));
+            dots[i]?.classList.add('active');
+        });
+    }, { threshold: 0.5 });
+    sections.forEach(s => io.observe(s));
+    dots.forEach(d => d.addEventListener('click', () => {
+        sections[+d.dataset.index].scrollIntoView({ behavior: 'smooth' });
+    }));
+</script>
+</body>
+</html>
